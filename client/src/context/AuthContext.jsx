@@ -44,7 +44,6 @@ export const AuthProvider = ({ children }) => {
       }
       localStorage.setItem('rstx_token', data.token);
       localStorage.setItem('rstx_user', JSON.stringify(data.user));
-
       setToken(data.token);
       setUser(data.user);
       setIsAuthenticated(true);
