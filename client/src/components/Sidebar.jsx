@@ -38,7 +38,7 @@ export default function Sidebar({ isOpen, onClose }) {
     {
       id: "radio1",
       label: "MBC Radio 1",
-      desc: "98.0 MHz • Primary Channel",
+      desc: "95.40 MHz • Primary Channel",
       icon: (
         <svg
           className="h-5 w-5"
@@ -58,7 +58,8 @@ export default function Sidebar({ isOpen, onClose }) {
     {
       id: "radio2",
       label: "MBC Radio 2",
-      desc: "91.5 MHz • FM Channel",
+      desc: "Not installed",
+      disabled: true,
       icon: (
         <svg
           className="h-5 w-5"
@@ -208,19 +209,28 @@ export default function Sidebar({ isOpen, onClose }) {
                   return (
                     <button
                       key={tab.id}
+                      disabled={tab.disabled}
                       onClick={() => {
+                        if (tab.disabled) return;
                         setActiveTab(tab.id);
                         onClose();
                       }}
-                      className={`flex items-center gap-3 w-full rounded-xl p-2.5 text-left border transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-emerald-50 border-emerald-500/30 text-emerald-950 font-semibold"
-                          : "border-transparent text-slate-600 hover:bg-slate-50"
+                      title={tab.disabled ? "Hardware not installed" : undefined}
+                      className={`flex items-center gap-3 w-full rounded-xl p-2.5 text-left border transition-all ${
+                        tab.disabled
+                          ? "cursor-not-allowed opacity-50 border-transparent text-slate-400"
+                          : isActive
+                          ? "bg-emerald-50 border-emerald-500/30 text-emerald-950 font-semibold cursor-pointer"
+                          : "border-transparent text-slate-600 hover:bg-slate-50 cursor-pointer"
                       } ${isCollapsed && !isOpen ? "justify-center" : ""}`}
                     >
                       <div
                         className={
-                          isActive ? "text-emerald-600" : "text-slate-400"
+                          tab.disabled
+                            ? "text-slate-300"
+                            : isActive
+                            ? "text-emerald-600"
+                            : "text-slate-400"
                         }
                       >
                         {tab.icon}

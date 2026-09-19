@@ -4,7 +4,7 @@ import { StationContext } from '../../context/StationContext';
 export default function AboutView() {
   const { activeData } = useContext(StationContext);
   const metadata = activeData?.metadata || {};
-  
+
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-8">
       {/* 1. Header Banner */}
@@ -14,9 +14,9 @@ export default function AboutView() {
             MBC
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">MBC Remote Station Telemetry</h1>
+            <h1 className="text-xl font-bold text-slate-900">MBC Remote Site Telemetry</h1>
             <p className="text-xs font-mono text-slate-500 mt-0.5">
-              Malawi Broadcast Corporation • Operational Edge Monitoring
+              Malawi Broadcast Corporation • Nsanje FM Site
             </p>
           </div>
         </div>
@@ -34,10 +34,15 @@ export default function AboutView() {
           System Purpose & Objective
         </span>
         <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-          The <strong>MBC Remote Station Telemetry System (RSTMS)</strong> provides continuous, real-time oversight 
-          and remote edge control for MBC broadcast transmitters deployed across Malawi's hill stations. 
-          It bridges micro-controller hardware telemetry (ESP32-S3) with real-time cloud data streams to detect power 
-          drops, monitor chamber temperatures, track carrier RSSI health, and allow remote power relay cycling without requiring immediate physical site dispatches.
+          The <strong>MBC Remote Satellite Transmission Site Management System (RSTMS)</strong> monitors an
+          FM transmitter site over a cellular (SIM800L GSM/GPRS) link, tracking shelter temperature,
+          humidity, generator fuel reserve, mains/generator power source, and FM carrier signal strength.
+          When the station is confirmed off-air, it automatically alerts site technicians by SMS and phone
+          call, and captures a photo of the site via a secondary camera module for later review.
+        </p>
+        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+          Remote hardware control (relay cycling, MCU reset) is planned but not yet active — the
+          controller currently only reports data outward and does not yet listen for commands.
         </p>
       </div>
 
@@ -45,28 +50,36 @@ export default function AboutView() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block mb-3">
-            Active Edge Hardware Specs
+            Site Hardware
           </span>
           <dl className="space-y-2.5 text-xs font-mono">
             <div className="flex justify-between border-b border-slate-100 pb-1.5">
-              <dt className="text-slate-500">Transmitter Node:</dt>
+              <dt className="text-slate-500">Site ID:</dt>
               <dd className="font-bold text-slate-900">{metadata.name || 'NSANJE_01'}</dd>
             </div>
             <div className="flex justify-between border-b border-slate-100 pb-1.5">
-              <dt className="text-slate-500">Physical Location:</dt>
-              <dd className="font-bold text-slate-900">{metadata.location || 'Nsanje Hill, Malawi'}</dd>
+              <dt className="text-slate-500">Location:</dt>
+              <dd className="font-bold text-slate-900">{metadata.location || 'Nsanje FM Site, Malawi'}</dd>
             </div>
             <div className="flex justify-between border-b border-slate-100 pb-1.5">
-              <dt className="text-slate-500">Microcontroller (MCU):</dt>
-              <dd className="font-bold text-slate-800">{metadata.mcu || 'ESP32-S3-WROOM-1'}</dd>
+              <dt className="text-slate-500">Main Controller:</dt>
+              <dd className="font-bold text-slate-800">ESP32-WROOM-32</dd>
+            </div>
+            <div className="flex justify-between border-b border-slate-100 pb-1.5">
+              <dt className="text-slate-500">Camera Module:</dt>
+              <dd className="font-bold text-slate-800">ESP32-CAM (UART link)</dd>
+            </div>
+            <div className="flex justify-between border-b border-slate-100 pb-1.5">
+              <dt className="text-slate-500">Cellular Modem:</dt>
+              <dd className="font-bold text-slate-800">SIM800L (2G/GPRS)</dd>
             </div>
             <div className="flex justify-between border-b border-slate-100 pb-1.5">
               <dt className="text-slate-500">Firmware Build:</dt>
-              <dd className="font-bold text-emerald-600">{metadata.firmwareVersion || 'v2.4.1-edge'}</dd>
+              <dd className="font-bold text-emerald-600">v2.3</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-500">Data Uplink Protocol:</dt>
-              <dd className="font-bold text-slate-900">Firebase Realtime DB (WebSocket)</dd>
+              <dt className="text-slate-500">Data Path:</dt>
+              <dd className="font-bold text-slate-900 text-right">SIM800L → HTTP Relay → Firebase RTDB</dd>
             </div>
           </dl>
         </div>
@@ -78,21 +91,22 @@ export default function AboutView() {
           <ul className="space-y-2.5 text-xs text-slate-700">
             <li className="flex items-start gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-500 mt-1 shrink-0" />
-              <span><strong>RF Carrier RSSI & SNR:</strong> Signal strength monitoring for Radio 1 (98.0 MHz) & Radio 2 (91.5 MHz).</span>
+              <span><strong>FM Carrier Signal:</strong> On-air status derived from SI4703 tuner RSSI reading, 95.40 MHz.</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="h-2 w-2 rounded-full bg-sky-500 mt-1 shrink-0" />
-              <span><strong>Environmental Safeguards:</strong> Real-time temperature & relative humidity logging inside transmitter huts.</span>
+              <span><strong>Shelter Environment:</strong> Temperature & relative humidity via a DHT22 sensor.</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="h-2 w-2 rounded-full bg-amber-500 mt-1 shrink-0" />
-              <span><strong>Power Grid Telemetry:</strong> Line voltage, AC current load, line frequency, and generator fuel reserve.</span>
+              <span><strong>Power &amp; Fuel:</strong> Mains vs. generator source detection, plus ultrasonic fuel-tank level.</span>
             </li>
           </ul>
         </div>
       </div>
 
-      {/* 4. Engineer Standard Operating Procedures (SOP) */}
+      {/* 4. Engineer Standard Operating Procedures (SOP) -- thresholds
+          match the firmware's actual #define constants, not estimates. */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
         <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
           Standard Operating Procedures (SOP) for Site Engineers
@@ -102,21 +116,27 @@ export default function AboutView() {
           <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/70 space-y-1.5">
             <div className="font-bold text-slate-900 font-mono">1. Daily Inspection Routine</div>
             <p className="text-slate-600 leading-relaxed">
-              Verify chamber temperature remains between 0°C – 35°C. Check generator fuel reserve weekly to guarantee automatic failover during main grid outages.
+              Verify shelter temperature stays at or below 40°C and humidity below 85% — these are the
+              firmware's alert thresholds. Check generator fuel weekly; an SMS alert fires automatically
+              below 20% reserve.
             </p>
           </div>
 
           <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/70 space-y-1.5">
-            <div className="font-bold text-slate-900 font-mono">2. Relay Control Directives</div>
+            <div className="font-bold text-slate-900 font-mono">2. Off-Air Response</div>
             <p className="text-slate-600 leading-relaxed">
-              Auxiliary cooling fans engage when chamber temp exceeds 30°C. Microcontroller resets (`sys_override`) should only be executed during unresponsive carrier streams.
+              The system waits 60 seconds of confirmed off-air signal before alerting, to avoid false
+              triggers from brief dips. Once triggered, it sends SMS + a call to both listed technicians
+              and captures a site photo automatically.
             </p>
           </div>
 
           <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/70 space-y-1.5">
-            <div className="font-bold text-slate-900 font-mono">3. Fault Escalation Thresholds</div>
+            <div className="font-bold text-slate-900 font-mono">3. Power Failure Response</div>
             <p className="text-slate-600 leading-relaxed">
-              If carrier RSSI drops below -35 dBm or line voltage drops below 190V AC, dispatch site technicians immediately to inspect physical antenna feeds and transformers.
+              A confirmed 30-second loss of both mains and generator current triggers an SMS + call
+              alert. Generator auto-start is detected and reported as an informational SMS, not an
+              alarm.
             </p>
           </div>
         </div>

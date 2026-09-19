@@ -1,8 +1,12 @@
 import { useContext } from 'react';
 import { StationContext } from '../context/StationContext';
 
+// Fixed hardware value -- see the same constant in MetricGrid.jsx. The
+// SI4703's tuned frequency is set in firmware, never sent as telemetry.
+const RADIO1_FREQUENCY = '95.40 MHz';
+
 export default function Header({ onMenuToggle }) {
-  const { activeData, activeTab } = useContext(StationContext);
+  const { activeData } = useContext(StationContext);
 
   if (!activeData) {
     return (
@@ -12,11 +16,12 @@ export default function Header({ onMenuToggle }) {
     );
   }
 
-  // Retrieve active radio channel metrics based on selected tab context
-  const channelKey = activeTab === 'radio2' ? 'radio2' : 'radio1';
-  const activeChannel = activeData.channels?.[channelKey] || activeData.channels?.radio1;
-  const currentRssi = activeChannel?.rssi ?? 18;
-  const isOptimal = currentRssi >= 15;
+  // Only one physical radio channel exists on the hardware today -- no
+  // more radio1/radio2 tab switching, since there's nothing to switch to.
+  const activeChannel = activeData.channels?.radio1 || {};
+  const currentRssi = activeChannel.rssi;
+  const hasRssi = currentRssi !== null && currentRssi !== undefined;
+  const isOptimal = hasRssi && currentRssi >= 15;
 
   return (
     <header className="h-16 shrink-0 border-b border-slate-200 bg-white/80 px-4 sm:px-6 md:px-10 flex items-center justify-between gap-3 backdrop-blur-md sticky top-0 z-30 shadow-xs">
@@ -28,7 +33,7 @@ export default function Header({ onMenuToggle }) {
             {activeData.metadata?.name ?? "MBC Station"}
           </h2>
           <p className="text-[10px] sm:text-xs text-slate-500 font-mono truncate">
-            {activeChannel?.name || "MBC Radio"} • {activeChannel?.frequency || "98.0 MHz"}
+            {activeChannel.name || "MBC Radio 1"} • {RADIO1_FREQUENCY}
           </p>
         </div>
       </div>
@@ -37,21 +42,27 @@ export default function Header({ onMenuToggle }) {
 
         {/* Full RSSI status badge for tablet & desktop */}
         <div className="hidden sm:flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 shrink-0">
-          <span className={`h-2 w-2 rounded-full shrink-0 ${isOptimal ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+          <span className={`h-2 w-2 rounded-full shrink-0 ${
+            !hasRssi ? 'bg-slate-300' : isOptimal ? 'bg-emerald-500' : 'bg-rose-500'
+          }`} />
           <span className="text-xs font-mono font-bold text-slate-700 whitespace-nowrap">
-            -{currentRssi} dBm
+            {hasRssi ? `RSSI ${currentRssi}` : 'No signal data'}
           </span>
-          <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md ${
-            isOptimal ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-          }`}>
-            {activeChannel?.status ?? "OPTIMAL"}
-          </span>
+          {hasRssi && (
+            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md ${
+              isOptimal ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+            }`}>
+              {activeChannel.status ?? "UNKNOWN"}
+            </span>
+          )}
         </div>
 
         {/* Mobile screen indicator dot */}
         <span
-          className={`sm:hidden h-2.5 w-2.5 rounded-full shrink-0 ${isOptimal ? 'bg-emerald-500' : 'bg-rose-500'}`}
-          title={`-${currentRssi} dBm · ${activeChannel?.status}`}
+          className={`sm:hidden h-2.5 w-2.5 rounded-full shrink-0 ${
+            !hasRssi ? 'bg-slate-300' : isOptimal ? 'bg-emerald-500' : 'bg-rose-500'
+          }`}
+          title={hasRssi ? `RSSI ${currentRssi} · ${activeChannel.status}` : 'No signal data'}
         />
 
         <button
