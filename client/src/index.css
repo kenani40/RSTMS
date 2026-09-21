@@ -1,6 +1,7 @@
 
 @import "tailwindcss";
 
+
 @theme {
   
   --color-main-bg: #0a0a0b;
@@ -24,9 +25,18 @@
   --shadow-accentGlow: 0 0 20px var(--color-accent-glow);
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45);
 
-  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  /* --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-sans: 'Open Sans', 'Tahoma', system-ui, sans-serif;
+  --font-mono: 'Ubuntu Mono', 'Menlo', monospace;
+  */
+
+  --font-sans: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Source Code Pro', 'Courier New', monospace;
+
+
 }
+
 
 @keyframes scan {
   0% { transform: translateX(-100%); }
