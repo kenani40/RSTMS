@@ -1,0 +1,43 @@
+{
+  "stations": {
+    "NSANJE_01": {
+      "metadata": {
+        "name": "MBC Station — NSANJE_01",
+        "location": "Nsanje Hill Transmitter, Malawi",
+        "firmwareVersion": "v2.4.1-edge",
+        "mcu": "ESP32-S3-WROOM-1"
+      },
+      "channels": {
+        "radio1": {
+          "name": "MBC Radio 1",
+          "frequency": "98.0 MHz",
+          "rssi": -18,
+          "snr": -92,
+          "status": "OPTIMAL"
+        },
+        "radio2": {
+          "name": "MBC Radio 2",
+          "frequency": "91.5 MHz",
+          "rssi": -32,
+          "snr": -88,
+          "status": "STABLE"
+        }
+      },
+      "environment": {
+        "temperature": 28.4,
+        "humidity": 52.0
+      },
+      "power": {
+        "voltage": 230,
+        "current": 14.2,
+        "frequency": 50.0,
+        "fuelLevel": 85
+      },
+      "relays": {
+        "relay_ch_1": true,
+        "relay_ch_2": false,
+        "sys_override": false
+      }
+    }
+  }
+}

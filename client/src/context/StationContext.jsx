@@ -83,24 +83,41 @@ export const StationProvider = ({ children }) => {
   const previous = siteTelemetry[siteTelemetry.length - 2] || null;
   const latestCapture = siteCaptures[siteCaptures.length - 1] || null;
 
+  const telemetryValue = (record, field) => {
+    if (field === 'fuel') return record?.fuel ?? record?.fuelLevel;
+    return record?.[field];
+  };
+
   const trendOf = (field) => {
     if (!latest || !previous) return null;
-    const a = latest[field];
-    const b = previous[field];
-    if (typeof a !== 'number' || typeof b !== 'number') return null;
+    const latestValue = telemetryValue(latest, field);
+    const previousValue = telemetryValue(previous, field);
+    if (latestValue === null || latestValue === undefined || latestValue === ''
+      || previousValue === null || previousValue === undefined || previousValue === '') {
+      return null;
+    }
+    const a = Number(latestValue);
+    const b = Number(previousValue);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
     if (a > b) return 'up';
     if (a < b) return 'down';
     return 'flat';
   };
 
+  const fuelValue = telemetryValue(latest, 'fuel');
+  const fuelNumber = Number(fuelValue);
+  const fuelTrend = Number.isFinite(fuelNumber)
+    ? fuelNumber > 50 ? 'up' : fuelNumber < 50 ? 'down' : 'flat'
+    : null;
+
   const history = siteTelemetry.slice(-CHART_POINTS).map((r) => ({
     time: r.receivedAt
       ? new Date(r.receivedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       : '',
-    temperature: r.temperature,
-    humidity: r.humidity,
-    fuel: r.fuel,
-    rssi: r.rssi,
+    temperature: telemetryValue(r, 'temperature'),
+    humidity: telemetryValue(r, 'humidity'),
+    fuel: telemetryValue(r, 'fuel'),
+    rssi: telemetryValue(r, 'rssi'),
   }));
 
 
@@ -128,15 +145,15 @@ export const StationProvider = ({ children }) => {
       location: "Nsanje, Malawi",
     },
     environment: {
-      temperature: latest?.temperature ?? null,
-      humidity: latest?.humidity ?? null,
-      fuel: latest?.fuel ?? null,
+      temperature: telemetryValue(latest, 'temperature') ?? null,
+      humidity: telemetryValue(latest, 'humidity') ?? null,
+      fuel: telemetryValue(latest, 'fuel') ?? null,
       power: latest?.power ?? "UNKNOWN",
     },
     trends: {
       temperature: trendOf('temperature'),
       humidity: trendOf('humidity'),
-      fuel: trendOf('fuel'),
+      fuel: fuelTrend,
       rssi: trendOf('rssi'),
     },
 

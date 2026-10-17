@@ -5,33 +5,31 @@ export default function TankGauge({
   max = 100,
   unit = '%',
   statusText,
-  subText,
-  trendSlot,
+  liveText = 'Live', subText, trendSlot,
 }) {
   const hasValue = value !== null && value !== undefined;
   const normalized = Math.min(Math.max(hasValue ? value : min, min), max);
   const percentage = ((normalized - min) / (max - min)) * 100;
-  
   const tankTop = 14;
   const tankBottom = 186;
   const tankHeight = tankBottom - tankTop;
   const liquidY = tankBottom - (percentage / 100) * tankHeight;
-
   const isCritical = percentage <= 15;
   const isLow = percentage > 15 && percentage <= 35;
-
   const liquidColor = isCritical ? '#f43f5e' : isLow ? '#f59e0b' : '#10b981';
   const liquidColorSoft = isCritical ? '#fecdd3' : isLow ? '#fde68a' : '#a7f3d0';
-
   const ticks = [0, 25, 50, 75, 100];
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs flex flex-col h-full">
-      <div className="flex items-center justify-between gap-2 mb-3">
+      <div className="flex items-center justify-between mb-2 shrink-0">
         <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 font-mono">
           {label}
         </span>
-        {trendSlot}
+        <span className="flex items-center gap-1 text-xs font-mono font-bold text-slate-500">
+          {trendSlot}
+          {hasValue ? liveText : 'No data'}
+        </span>
       </div>
 
       <div className="flex-1 flex items-center justify-center gap-4 sm:gap-6">

@@ -1,12 +1,11 @@
 import { useContext } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { StationContext } from '../context/StationContext';
-import BarGauge from './gauges/BarGauge';
+import EnvGauge from './gauges/EnvGauge';
 import TankGauge from './gauges/TankGauge';
 import TrendArrow from './gauges/svg'
 
 const RADIO1_FREQUENCY = '95.40 MHz';
-
 
 export default function MetricGrid() {
   const { activeData } = useContext(StationContext);
@@ -40,26 +39,30 @@ export default function MetricGrid() {
         {/* Left: Temp+Hum side by side on top, Power full width below */}
         <div className="lg:col-span-2 flex flex-col gap-5 lg:min-h-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:flex-1 lg:min-h-0">
-            <BarGauge
-              label="Chamber Temp"
-              value={temp}
-              unit="°C"
-              min={0}
-              max={50}
-              color="#10b981"
-              subText="Safe range: 0°C – 45°C"
-              trendSlot={<TrendArrow direction={trends.temperature} />}
-            />
-            <BarGauge
-              label="Relative Humidity"
-              value={humidity}
-              unit="%"
-              min={0}
-              max={100}
-              color="#10b981"
-              subText="Target range: 30% – 70%"
-              trendSlot={<TrendArrow direction={trends.humidity} />}
-            />
+        <EnvGauge
+          label="Chamber Temp"
+          icon="thermometer"
+          value={temp}
+          unit="°C"
+          min={0}
+          max={50}
+          safeMin={0}
+          safeMax={45}
+          subText="Safe range: 0°C – 45°C"
+          trendSlot={<TrendArrow direction={trends.temperature} />}
+        />
+        <EnvGauge
+          label="Relative Humidity"
+          icon="droplet"
+          value={humidity}
+          unit="%"
+          min={0}
+          max={100}
+          safeMin={30}
+          safeMax={70}
+          subText="Target range: 30% – 70%"
+          trendSlot={<TrendArrow direction={trends.humidity} />}
+        />
           </div>
 
           <div
