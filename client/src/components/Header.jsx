@@ -9,7 +9,7 @@ export default function Header({ onMenuToggle }) {
 
   if (!activeData) {
     return (
-      <header className="h-16 shrink-0 border-b border-[#26344A] bg-gradient-to-r from-[#09182C] via-[#5A1420] to-[#C81E2C] px-4 sm:px-6 md:px-10 flex items-center backdrop-blur-md sticky top-0 z-30">
+      <header className="h-16 shrink-0 border-b border-[#26344A] bg-linear-to-r from-[#09182C] via-[#5A1420] to-[#C81E2C] px-4 sm:px-6 md:px-10 flex items-center backdrop-blur-md sticky top-0 z-30">
         <span className="text-xs text-white/70 font-mono">Almost there…</span>
       </header>
     );
@@ -21,7 +21,7 @@ export default function Header({ onMenuToggle }) {
   const isOptimal = hasRssi && currentRssi >= 15;
 
   return (
-    <header className="h-16 shrink-0 border-b border-[#26344A] bg-gradient-to-r from-[#09182C] via-[#5A1420] to-[#C81E2C] px-4 sm:px-6 md:px-10 flex items-center justify-between gap-3 backdrop-blur-md sticky top-0 z-30 shadow-md">
+    <header className="h-16 shrink-0 border-b border-[#26344A] bg-linear-to-r from-[#09182C] via-[#5A1420] to-[#C81E2C] px-4 sm:px-6 md:px-10 flex items-center justify-between gap-3 backdrop-blur-md sticky top-0 z-30 shadow-md">
 
       <div className="min-w-0 flex-1 flex items-center gap-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />

@@ -6,6 +6,8 @@ import { db } from "../config/firebase";
 export const StationContext = createContext();
 
 const CHART_POINTS = 20;
+// A capture is attached to the closest chart point, as long as it is within this long of it.
+const CAPTURE_MATCH_MS = 3 * 60 * 1000;
 
 export const StationProvider = ({ children }) => {
   const [activeSiteId, setActiveSiteId] = useState('NSANJE_01');
@@ -110,7 +112,9 @@ export const StationProvider = ({ children }) => {
     ? fuelNumber > 50 ? 'up' : fuelNumber < 50 ? 'down' : 'flat'
     : null;
 
-  const history = siteTelemetry.slice(-CHART_POINTS).map((r) => ({
+  const recentTelemetry = siteTelemetry.slice(-CHART_POINTS);
+
+  const history = recentTelemetry.map((r) => ({
     time: r.receivedAt
       ? new Date(r.receivedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       : '',
@@ -118,7 +122,31 @@ export const StationProvider = ({ children }) => {
     humidity: telemetryValue(r, 'humidity'),
     fuel: telemetryValue(r, 'fuel'),
     rssi: telemetryValue(r, 'rssi'),
+    captures: [],
   }));
+
+  siteCaptures.forEach((c) => {
+    const at = Number(c.receivedAt);
+    if (!c.imageUrl || !Number.isFinite(at)) return;
+    let best = -1;
+    let bestGap = CAPTURE_MATCH_MS;
+    recentTelemetry.forEach((r, i) => {
+      const gap = Math.abs(Number(r.receivedAt) - at);
+      if (gap <= bestGap) {
+        best = i;
+        bestGap = gap;
+      }
+    });
+    if (best >= 0) {
+      history[best].captures.push({
+        id: c.id,
+        event: c.event,
+        power: c.power,
+        imageUrl: c.imageUrl,
+        receivedAt: at,
+      });
+    }
+  });
 
 
   const knownSites = [...new Set(telemetryRecords.map((r) => r.site).filter(Boolean))];

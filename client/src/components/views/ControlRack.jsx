@@ -53,8 +53,7 @@ export default function ControlRack() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
         </svg>
         <p className="text-[11px] text-amber-800 leading-relaxed">
-          <strong>Not yet wired to hardware.</strong> These controls save a requested state to the
-          database only — the site controller doesn't check for or act on it yet.
+          <strong>Not yet wired to hardware.</strong>
         </p>
       </div>
 

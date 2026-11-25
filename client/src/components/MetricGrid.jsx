@@ -4,6 +4,9 @@ import { StationContext } from '../context/StationContext';
 import EnvGauge from './gauges/EnvGauge';
 import TankGauge from './gauges/TankGauge';
 import TrendArrow from './gauges/svg'
+import CaptureDot from './CaptureDot';
+
+
 
 const RADIO1_FREQUENCY = '95.40 MHz';
 
@@ -39,30 +42,28 @@ export default function MetricGrid() {
         {/* Left: Temp+Hum side by side on top, Power full width below */}
         <div className="lg:col-span-2 flex flex-col gap-5 lg:min-h-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:flex-1 lg:min-h-0">
-        <EnvGauge
-          label="Chamber Temp"
-          icon="thermometer"
-          value={temp}
-          unit="°C"
-          min={0}
-          max={50}
-          safeMin={0}
-          safeMax={45}
-          subText="Safe range: 0°C – 45°C"
-          trendSlot={<TrendArrow direction={trends.temperature} />}
-        />
-        <EnvGauge
-          label="Relative Humidity"
-          icon="droplet"
-          value={humidity}
-          unit="%"
-          min={0}
-          max={100}
-          safeMin={30}
-          safeMax={70}
-          subText="Target range: 30% – 70%"
-          trendSlot={<TrendArrow direction={trends.humidity} />}
-        />
+          <EnvGauge
+            label="Chamber Temp"
+            icon="thermometer"
+            value={temp}
+            unit="°C"
+            min={18}
+            max={50}
+            safeMin={18}
+            safeMax={45}
+            subText="Safe range: 18°C – 45°C"
+          />
+          <EnvGauge
+            label="Relative Humidity"
+            icon="droplet"
+            value={humidity}
+            unit="%"
+            min={0}
+            max={100}
+            safeMin={30}
+            safeMax={70}
+            subText="Target range: 30% – 70%"
+          />
           </div>
 
           <div
@@ -133,7 +134,7 @@ export default function MetricGrid() {
         </div>
       </div>
 
-      {/* 2. RF Carrier RSSI -- unchanged */}
+      {/* 2. RF Carrier RSSI */}
       <div className="lg:flex-1 lg:min-h-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col">
         <div className="flex items-center justify-between mb-1 shrink-0">
           <div>
@@ -165,23 +166,15 @@ export default function MetricGrid() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis dataKey="time" stroke="#94a3b8" tick={{ fill: '#94a3b8', fontSize: 10 }} tickLine={false} />
                 <YAxis stroke="#94a3b8" tick={{ fill: '#94a3b8', fontSize: 10 }} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#ffffff',
-                    borderColor: '#cbd5e1',
-                    borderRadius: '12px',
-                    fontSize: '11px',
-                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                  }}
-                />
+                <Tooltip />
                 <Line
                   type="monotone"
                   dataKey="rssi"
                   name="RSSI"
                   stroke="#10b981"
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: '#10b981' }}
-                  activeDot={{ r: 5 }}
+                  dot={<CaptureDot />}
+                  activeDot={false}
                   connectNulls
                   animationDuration={300}
                 />
